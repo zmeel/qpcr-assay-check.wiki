@@ -15,6 +15,7 @@ answers, a **store** of the located regions, and the **evaluation records** of e
 └── genomes/
     ├── 444-3f9c…e1.jsonl                  the region store of one locus (see below)
     ├── 444-3f9c…e1.jsonl.failures.json    genomes whose download failed, with the reason
+    ├── 444-3f9c…e1.jsonl.dates.json       collection date per genome, read while listing
     └── context-8a1b….json                 the flanks taken from the context accession
 
 <results>/<assay>/<run id>/          one folder per run, never overwritten
@@ -47,7 +48,8 @@ It is one text file per locus, in *JSON Lines* format (one JSON object per line)
 
 - **Line 1, the header**: the store's format version and its **key**: the reference fragments
   with their flanks, the scan settings (seed length, seed step, largest insertion or deletion,
-  flank length, the threshold for the N-tolerant search), the taxon, the source (assemblies or
+  flank length, the threshold for the N-tolerant search, the seed length and block count of
+  the fallback search), the taxon, the source (assemblies or
   Nucleotide records) and the excluded taxa. The file name contains a hash of this key.
 - **Every further line: one genome.** Its accession, release date, organism, taxonomy ID,
   assembly level, number of sequences, total length, number of `N` and of assembly gaps (runs of
