@@ -123,6 +123,40 @@ this way is reported as **hidden by N**. It is never judged: an `N` is neither a
 variant. Where exact and N-tolerant candidates overlap, an exact copy wins; an N-tolerant copy
 is kept only where no exact *copy* lies.
 
+## Step 6: a second search for divergent copies
+
+Some real copies share no stretch of 16 identical bases with the fragment at all. In the
+enterovirus run, EV-C105 and EV-C117 records carry the region at 78–82% identity, but their
+longest exact stretches in common with the fragment are 12–13 bases, so steps 1–5 find nothing.
+
+When no candidate reaches 32 anchored bases (the same trigger as the search for regions hidden
+by N) and nothing is hidden by N, the genome is searched again with **12-base seeds**. Chains
+with **at least two separate exact blocks in the fragment** are stored; one counts as a copy
+when it also has at least 16 anchored bases and identity **≥ 0.75** (the configured rule (c),
+applied at assessment like the rest of the copy rule). Rules (a) and (b), measured with 16-base
+blocks, do not apply to it, and a fallback chain that is not a copy is never reported as a
+related region. Measured
+on shuffled decoy fragments (about 73,500 virus-sized and 40 bacterial scans): chance chains
+with two blocks reached identity 0.64 at most, real divergent copies 0.78 and more; a single
+chance block can reach 0.77, which is why two blocks are required. The search for regions hidden
+by N keeps 16-base seeds (at 12 bases a single `N` produced false "hidden by N" copies). The
+report counts the genomes whose copies were found only this way.
+
+A limitation remains: the second search only runs where no candidate reaches 32 anchored bases,
+so a divergent second copy in a genome that already has a copy is not searched for, and raising
+`variants.min_anchored_bases` above 32 does not widen the trigger (a 16-base chain with 32
+anchored bases is far beyond chance, at most 18). For a known divergent clade, a
+second reference fragment from that clade in the assay file is the better fix.
+
+## Records where the region is there but cannot be located
+
+A genome without a copy is split in two: when the sequence on one side of the region (the flank)
+was found, the region is there but the fragment could not be located (**present, not
+locatable**; possibly an escape); otherwise the region is absent from the record, for example a
+record of the coding sequence only. The inclusivity rationale says what the detectable
+percentage would be if every "present, not locatable" genome were an escape, so these genomes do
+not silently leave the denominator.
+
 ## Several references, one place
 
 A locus may have several reference fragments (e.g. one per probe variant or lineage). Each is
@@ -134,4 +168,3 @@ bases, then the highest identity, is kept, and it remembers which reference it m
 | Source | Used for | How |
 |---|---|---|
 | **NCBI Datasets** (`datasets`) | bacteria and other organisms with genome assemblies | every current assembly of the target taxon (atypical ones excluded, one copy per GenBank/RefSeq pair) is listed by release year and downloaded in batches of 20; a failed batch is retried in halves; for assemblies with several sequences the sequence report is fetched to tell chromosomes from plasmids |
-| **NCBI Nucleotide** (`blast_partitioned`) | viruses and targets without assemblies | every Nucleotide record of the taxon (optionally narrowed, e.g. `6500:8500[SLEN]` for near-complete enterovirus genomes) is listed with ESearch; records up to 200,000 bases are fetched whole and scanned exactly like assemblies; longer ones are found by BLASTing the reference fragment against lists of 100 accessions at a time, so no search can fill its hit list |
