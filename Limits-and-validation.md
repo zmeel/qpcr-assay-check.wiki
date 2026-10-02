@@ -16,7 +16,8 @@
   copies (rRNA operons, opa genes) unassembled, collapsed or cut at contig ends. The tool reports
   these genomes separately (*cut by a contig end*, *detectable from parts*, *possibly
   unassembled*) instead of counting them as escapes, which can also hide a real loss of copies;
-  the lists are in the workbook.
+  the lists are in the workbook. Cut genomes count as undetermined, so many of them can make a
+  result INCOMPLETE; genomes detectable from parts count as detected by default.
 - **Sequencing errors look like variants.** Homopolymer length differences in particular are a
   known error of some sequencing platforms; the report shows where the copies of one genome
   disagree and how the variants spread over assembly levels.
@@ -67,3 +68,7 @@ throttles its requests (faster with an API key), backs off on errors, polls BLAS
 politely and warns when a run would submit many searches outside NCBI's quiet hours.
 
 ## Tests
+
+The code is tested with `pytest` on synthetic genomes and recorded NCBI responses (no network in
+the tests), and checked with `ruff`. Live checks against NCBI are run separately
+(`scripts/smoke_test.py`) and their results recorded.
