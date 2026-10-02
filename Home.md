@@ -52,3 +52,7 @@ and the fluorescence channels read out (*channels*):
 | Several primers or probes on one region | *N. gonorrhoeae* opa, two probes in FAM | 1 | 1 |
 | Several probes or targets on one region | *Legionella*: genus probe (VIC) + *L. pneumophila* probe (FAM) | 1 | 2 |
 | A true multiplex | two regions, two targets | 2 or more | 2 or more |
+
+Each channel is judged on its own target taxon: the *L. pneumophila* channel must detect
+*L. pneumophila* and should stay silent in the other *Legionella* species, while the genus
+channel must detect all of them.
