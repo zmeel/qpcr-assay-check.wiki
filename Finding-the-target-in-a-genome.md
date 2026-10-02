@@ -168,3 +168,8 @@ bases, then the highest identity, is kept, and it remembers which reference it m
 | Source | Used for | How |
 |---|---|---|
 | **NCBI Datasets** (`datasets`) | bacteria and other organisms with genome assemblies | every current assembly of the target taxon (atypical ones excluded, one copy per GenBank/RefSeq pair) is listed by release year and downloaded in batches of 20; a failed batch is retried in halves; for assemblies with several sequences the sequence report is fetched to tell chromosomes from plasmids |
+| **NCBI Nucleotide** (`blast_partitioned`) | viruses and targets without assemblies | every Nucleotide record of the taxon (optionally narrowed, e.g. `6500:8500[SLEN]` for near-complete enterovirus genomes) is listed with ESearch; records up to 200,000 bases are fetched whole and scanned exactly like assemblies; longer ones are found by BLASTing the reference fragment against lists of 100 accessions at a time, so no search can fill its hit list |
+
+In both cases the newest release year comes first, a run processes at most a set number of new
+genomes, and the next run continues. **Only the located regions are kept, never the genomes**
+(see [Data storage and cache](Data-storage-and-cache)).
