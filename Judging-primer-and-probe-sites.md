@@ -51,19 +51,28 @@ The main rules, in short:
   its *position*. A terminal A–A, A–G, G–A, G–G or C–C mismatch is *likely failure*; at positions
   −3 to −5 every type is *tolerated* with Taq on DNA.
 - **One primer mismatch further from the 3′ end** (Lefever et al. 2013): *tolerated*.
-- **Several mismatches in one primer** (Lefever 2013): two or more within the 3′-most 16 bases
-  are at least *at risk*; the terminal base plus another within the last 5 is *likely failure*;
-  four is *likely failure*.
+- **Several mismatches in one primer** (Lefever 2013), counted within the 3′-most 16 bases, the
+  region Lefever tested: two are at least *at risk*; the terminal base plus another within the
+  last 5 is *likely failure*; three or four are *likely failure*.
+- **Mismatches beyond the 3′-most 16 bases** (Otwell et al. 2025, wet-lab data): alone, up to 4
+  are *tolerated* (3–4 of them shifted Ct by at most 2.2) and 5 or more *at risk*, since no data
+  cover that many; together with one within the region at least *at risk* (mostly +3 to +6 Ct).
 - **The primer pair** (Lefever 2013): 3 mismatches in one primer with 2 or more in the other, or
-  4 with 1 or more, is *likely failure* for the pair, whatever each primer alone.
+  4 with 1 or more (within the 3′-most 16 bases), is *likely failure* for the pair, whatever each
+  primer alone.
 - **Homopolymer length differences** (a primer site that differs only in the length of a run of
   identical bases, e.g. seven A instead of eight): *at risk* for one base outside the last 3,
   otherwise *likely failure*. No PCR study measured these, and they are also a known sequencing
   and assembly error, so the report shows the result under both a strict and a lenient setting
   (`variants.homopolymer_bulges_detectable`).
-- **Probes** (no published quantitative data; expert judgement, stated as such): an MGB probe
-  with one mismatch is *indeterminate*, with two or more *likely failure*; an unmodified probe
-  with one mismatch outside its last 5 bases is *tolerated*, otherwise *at risk*.
+- **Probe mismatches** (no quantitative data used yet; expert judgement, stated as such): an MGB
+  probe with one mismatch is *indeterminate*, with two or more *likely failure*; an unmodified
+  probe with one mismatch outside its last 5 bases is *tolerated*, otherwise *at risk*. Both
+  theory reviews (`docs/reviews/`) call these the weakest rules and name data not yet used.
+- **Deletions in the probe site** (Otwell et al. 2025, wet-lab data): 1–5 deleted bases *at
+  risk*; 6 or more *likely failure* (6 bases was tolerated in one assay and fatal in another;
+  the worse is taken); a deletion with three or more mismatches *likely failure*. Insertions
+  were not tested and stay *indeterminate*.
 - **Ambiguity codes in the genome** (R, Y, …): a code that could pair counts as a match beyond the
   last 5 bases; within them the site is graded both ways, and only when that decides between
   detectable and not is the site *indeterminate*.
@@ -72,6 +81,39 @@ The main rules, in short:
 
 A site is **detectable** when its class is *perfect* or *tolerated*. Classes present published
 data; they are not predicted Ct values.
+
+**Detection, not quantification.** The classes say whether a site is expected to be detected,
+not whether a quantity measured through it is right. A single internal mismatch the classes
+call *tolerated* can still distort a copy number considerably (Bru et al. 2008 measured up to
+1000-fold underestimation). For an assay used to quantify, such as a viral load, a *tolerated*
+variant is a reason to check the quantification in the laboratory.
+
+**ΔTm next to the class** (information only). Each site variant in the report also shows the
+estimated change in duplex melting temperature against the perfect match (ΔTm, with Tm and ΔG on
+hover and in the workbook), from primer3's nearest-neighbour model under the configured reaction
+conditions. The model is for unmodified DNA, and a mismatch at the 3′-terminal base barely
+changes Tm although it usually blocks extension. For oligos with MGB, LNA or similar
+modifications the model does not apply, so the report shows "ΔTm not applicable" there (the
+computed value only on hover), as the theory reviews of 2026-10-01 advised.
+
+**Tm at or below the annealing temperature.** For unmodified oligos, a site whose predicted
+duplex Tm drops to or below the configured annealing temperature, while the perfect match melts
+above it, is marked "Tm ≤ annealing". Primers are often designed with their Tm at the annealing
+temperature; when the perfect match itself is at or below it in this model, any variant would
+cross the line and the flag would say nothing, so there is none (live Legionella run,
+2026-10-01: primers at 59.8 and 60.0 °C, annealing 60 °C). The
+methods advisor's review attributes this criterion to the FDA's 2023 policy on the impact of
+viral mutations on COVID-19 tests; that document could not be read from here, so the attribution
+is the reviewer's, not verified. Both figures are information only: the class remains the
+judgement and is never changed by them.
+
+**Calibrated against wet-lab data, not yet validated.** The classes were compared with 132
+synthetic templates of 16 SARS-CoV-2 assays measured by Otwell et al. (2025) under one
+permissive set of conditions: no template graded *detectable* was delayed by 3 Ct or more, and
+every template graded *likely failure* was delayed by at least 3 Ct or not detected. Most delays
+of 3–6 Ct are *at risk*. Because rules were adjusted after seeing these outcomes, this is a
+calibration, an in-sample fit; independent data are still needed. Details and limits:
+`docs/MISMATCH_CLASSES.md`, section 11.
 
 ## 4. From sites to a copy, and from copies to a genome
 
@@ -84,15 +126,17 @@ Every genome ends in exactly one **outcome**, decided in one place in this order
 
 | Outcome | When |
 |---|---|
-| **detectable from parts** | every copy is cut by a contig end, but every role has a detectable site on some cut copy; the sites may come from different copies, so by default this is *not* counted as detected (`variants.judge_from_parts`) |
+| **detectable from parts** | every copy is cut by a contig end, but every role has a detectable site on some cut copy; the sites may come from different copies; by default this counts as detected (`variants.judge_from_parts: detectable`; `undetermined` counts it as undetermined) |
 | **detected** | at least one detectable copy |
 | **undetermined** | no detectable copy, and the only problem has no published basis (a single MGB probe mismatch, a deciding ambiguity code) |
 | **possibly unassembled** | a draft genome whose best copy fails but that carries fewer than half the copies typical of the complete genomes in the run: near-identical repeats are often left unassembled, so the copy judged may not be the one the PCR would amplify |
 | **not detected** (an escape) | the region is there, no copy is detectable |
 
-Genomes without a judgeable copy are counted apart: **region not found**, **hidden by N**,
-**cut by a contig end** and **related regions only**. The report shows each number, so the gap
-between "genomes listed" and "genomes judged" is always explained.
+Genomes that carry the region but have no judgeable site, because it is **cut by a contig end**
+or **hidden by N**, count as **undetermined**, in the whole-fragment table as in the channels.
+Genomes without the region (**region not found**, **related regions only**) are counted apart.
+The report shows each number, so the gap between "genomes listed" and "genomes judged" is always
+explained.
 
 ## 5. Channels
 
@@ -121,4 +165,12 @@ strains circulating now rather than historical collections:
 - a single year in the window with at least 30 genomes below 80%: *Review*, even when the pooled
   figure has no flags;
 - the percentage leaves out the undetermined, possibly-unassembled and from-parts genomes, and
-  says how many they are.
+  says how many they are, together with the two extremes they allow: the percentage if every
+  undetermined genome were an escape, and if every one were detected;
+- more than **25%** of the genomes with the region undetermined: *Incomplete*, whatever the
+  percentage (`inclusivity.max_undetermined_percent`; added after the theory reviews of
+  2026-10-01, so a headline figure is never carried by a minority of the genomes).
+
+Each channel gets its own status by the same limits (the undetermined limit over all its target
+genomes), and a signal outside its target makes a channel *Review*. The inclusivity status is the worst of the whole-fragment status and every
+channel's status, never better.
